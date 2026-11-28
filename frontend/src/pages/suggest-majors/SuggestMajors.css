@@ -1,0 +1,220 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap'); /*google fonts*/
+
+:root {
+  --primary: #1E3A8A;
+  --primary-dark: #162d6e;
+  --primary-light: #EFF4FF;
+
+  --gold: #D4AF37;
+  --gold-light: #FDF8E7;
+
+  --accent: #DC2626;
+
+  --bg: #F9FAFB;
+  --text: #111827;
+  --gray: #6B7280;
+
+  --shadow-card: 0 4px 24px rgba(30, 58, 138, 0.08);
+  --shadow-card-hover: 0 12px 40px rgba(30, 58, 138, 0.16);
+
+  --transition: all 0.25s ease;
+}
+
+/* ==================================
+   BASE
+================================== */
+.sm-wrapper {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ==================================
+   HERO
+================================== */
+.sm-hero {
+  background:
+    linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.88)),
+    var(--hero-bg);
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.sm-hero-title {
+  color: var(--primary);
+  font-weight: 900;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.sm-subtitle {
+  color: var(--gray);
+  font-size: 1rem;
+}
+
+/* ==================================
+   GOLD DIVIDER
+================================== */
+.sm-gold-divider {
+  width: 70px;
+  height: 4px;
+  border-radius: 999px;
+  margin-inline: auto;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold),
+    transparent
+  );
+}
+
+/* ==================================
+   FEATURE CARD
+================================== */
+.sm-feature-card {
+  max-width: 720px;
+
+  background: white;
+  border-radius: 18px;
+
+  border-top: 4px solid var(--gold);
+
+  box-shadow: var(--shadow-card);
+}
+
+.sm-feature-title {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.sm-feature-list {
+  color: var(--gray);
+  line-height: 2;
+}
+
+.sm-feature-icon img {
+  max-height: 160px;
+  object-fit: contain;
+}
+
+/* ==================================
+   SECTION TITLE
+================================== */
+.sm-section-title {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+/* ==================================
+   CARD
+================================== */
+.sm-card {
+  border: none;
+  border-radius: 18px;
+
+  overflow: hidden;
+
+  box-shadow: var(--shadow-card);
+
+  transition: var(--transition);
+}
+
+.sm-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.sm-card-topline {
+  height: 4px;
+  background: var(--primary);
+
+  transition: var(--transition);
+}
+
+.sm-card:hover .sm-card-topline {
+  background: var(--gold);
+}
+
+.sm-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+
+  background: var(--gold);
+  color: white;
+
+  padding: 6px 14px;
+
+  border-radius: 50px;
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sm-card-title {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.sm-card-desc {
+  color: var(--gray);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ==================================
+   CUSTOM BUTTON STYLE
+================================== */
+.sm-btn {
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+
+  transition: var(--transition) !important;
+
+  text-decoration: none !important;
+}
+
+.sm-btn-primary {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.sm-btn-primary:hover {
+  background: var(--primary-dark) !important;
+  border-color: var(--primary-dark) !important;
+}
+
+.sm-btn-outline:hover {
+  background: var(--gold) !important;
+  border-color: var(--gold) !important;
+  color: white !important;
+}
+
+/* ==================================
+   SAVE MESSAGE
+================================== */
+.sm-save-success {
+  color: green;
+  font-weight: bold;
+}
+
+.sm-save-error {
+  color: red;
+  font-weight: bold;
+}
+
+/* ==================================
+   RESPONSIVE
+================================== */
+@media (max-width: 768px) {
+
+  .sm-feature-card .d-flex {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .sm-feature-icon img {
+    max-height: 120px;
+  }
+}
