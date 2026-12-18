@@ -1,0 +1,37 @@
+[
+  {
+    "Model":"Naive Bayes",
+    "CV Accuracy":0.369,
+    "Test Accuracy":0.3699,
+    "CV F1-score":0.2491,
+    "Test F1-score":0.2513
+  },
+  {
+    "Model":"Decision Tree",
+    "CV Accuracy":0.4482,
+    "Test Accuracy":0.4916,
+    "CV F1-score":0.4007,
+    "Test F1-score":0.4662
+  },
+  {
+    "Model":"Random Forest",
+    "CV Accuracy":0.7476,
+    "Test Accuracy":0.8097,
+    "CV F1-score":0.7594,
+    "Test F1-score":0.8187
+  },
+  {
+    "Model":"XGBoost",
+    "CV Accuracy":0.7074,
+    "Test Accuracy":0.7611,
+    "CV F1-score":0.6799,
+    "Test F1-score":0.7422
+  },
+  {
+    "Model":"SVM",
+    "CV Accuracy":0.8155,
+    "Test Accuracy":0.8808,
+    "CV F1-score":0.8285,
+    "Test F1-score":0.8957
+  }
+]

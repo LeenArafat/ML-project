@@ -12,6 +12,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
+app.use('/ml', require('./routes/mlRoutes'));
 
 const studentRoutes = require('./routes/studentRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -38,54 +39,8 @@ app.use('/questions', questionRoutes);
 app.use('/responses', responseRoutes);
 app.use('/submissions', submissionRoutes);
 app.use('/skills', skillRoutes);
-app.use('/submissions' , submissionRoutes)
 app.use('/chatbot', chatbotRoutes);
 
 app.listen(3001, () => {
     console.log('Server running on http://localhost:3001');
 });
-
-/*
-const db = require('./models');
-const bcrypt = require('bcrypt');
-const Admin = db.admin;
-
-const createAdminUser = async () => {
-    try {
-        const adminData = {
-            name: "Administrator",
-            email: "admin@bousalaty.com",
-            password: "Admin@12345",
-            role: "admin"
-        };
-
-        const existingAdmin = await Admin.findOne({
-            where: { email: adminData.email }
-        });
-
-        if (existingAdmin) {
-            console.log("Admin already exists", adminData.email);
-            return;
-        }
-
-        const hashedPassword = await bcrypt.hash(adminData.password, 10);
-
-        const newAdmin = await Admin.create({
-            name: adminData.name,
-            email: adminData.email,
-            password: hashedPassword,
-            role: adminData.role
-        });
-
-        console.log("Done");
-
-    } catch (error) {
-        console.error("error occured", error.message);
-    } finally {
-        process.exit(0);
-    }
-};
-
-createAdminUser();
-*/
-

@@ -1,0 +1,6 @@
+﻿Model,CV Accuracy,Test Accuracy,CV F1-score,Test F1-score
+Naive Bayes,0.369,0.3699,0.2491,0.2513
+Decision Tree,0.4482,0.4916,0.4007,0.4662
+Random Forest,0.7476,0.8097,0.7594,0.8187
+XGBoost,0.7074,0.7611,0.6799,0.7422
+SVM,0.8155,0.8808,0.8285,0.8957

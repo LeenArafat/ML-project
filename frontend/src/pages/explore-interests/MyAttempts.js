@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import {labels,displayValue} from "./mlQuestions";
 
 function MyAttempts() {
   const [submissions, setSubmissions] = useState([]);
@@ -10,7 +11,7 @@ function MyAttempts() {
   useEffect(() => {
     if (!studentID) return;
 
-    fetch(`http://localhost:3001/submissions/student/${studentID}`)
+    fetch(`http://localhost:3001/submissions/student/${studentID}`,{headers:{Authorization:"Bearer "+localStorage.getItem("token")}})
       .then((res) => res.json())
       .then((data) => {
         console.log("submissions:", data);
@@ -49,7 +50,7 @@ function MyAttempts() {
 
                 <p>
                   عدد الإجابات:{" "}
-                  {submission.responses ? submission.responses.length : 0}
+                  {submission.aiResult?.[0]?.mlFeatures ? Object.values(submission.aiResult[0].mlFeatures).filter(v=>v!==null).length : (submission.responses?.length || 0)}
                 </p>
 
                 <button
@@ -89,6 +90,7 @@ function MyAttempts() {
 
           <hr />
 
+          {selectedSubmission.aiResult?.[0]?.isML && <><h5>{selectedSubmission.aiResult[0].majorName} — {selectedSubmission.aiResult[0].model}</h5>{Object.entries(selectedSubmission.aiResult[0].mlFeatures||{}).map(([k,v])=><p key={k}>{labels[k]||k}: {displayValue(k,v)}</p>)}</>}
           {selectedSubmission.responses?.map((response, index) => (
             <div key={response.responseID} className="border-bottom py-3">
               <p>

@@ -1,10 +1,9 @@
 const Groq = require('groq-sdk');
 
-const client = new Groq({
-  apiKey: process.env.GROQ_API_KEY
-});
+const client = process.env.GROQ_API_KEY ? new Groq({apiKey:process.env.GROQ_API_KEY}) : null;
 
 const chatWithBot = async (req, res) => {
+  if (!client) return res.status(503).json({message:"Chatbot is not configured"});
   try {
     const { message } = req.body;
 

@@ -146,6 +146,26 @@ const verifyToken = (req, res, next) => {
     }
 };
 
+const accessStudent = (req, res, next) => {
+    if (!req.user || req.user.role !== 'student' || !req.user.studentID) {
+        return res.status(403).json({
+            message: "Access denied. Student account required."
+        });
+    }
+
+    const requestedStudentID = req.params.studentID;
+
+    if (
+        requestedStudentID &&
+        String(requestedStudentID) !== String(req.user.studentID)
+    ) {
+        return res.status(403).json({
+            message: "Access denied. You can only access your own saved majors."
+        });
+    }
+
+    next();
+};
 const accessAdminPanel = (req, res, next) => { // Middleware to check if user is admin
     if (req.user && req.user.role === 'admin') {
         next();
@@ -159,5 +179,6 @@ module.exports = {
     login,
     loginAdmin,
     verifyToken,
+    accessStudent,
     accessAdminPanel
 };

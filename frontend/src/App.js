@@ -16,19 +16,10 @@ import AdminAuthPage from './pages/home-page/auth/adminLogin';
 import AdminPanel from './pages/AdminFolder/tables/adminpanel';
 import MyAttempts from './pages/explore-interests/MyAttempts';
 function App() {
-  const [items, setItems] = useState([]);
-  const [dataIsLoaded, setDataIsLoaded] = useState(false);
 
   const [user, setUser] = useState(null);
 
-  useEffect(() => {
-    fetch("http://localhost:3001/faculties/1") // this is only to cxheck thaat we are connected to the data base
-      .then((res) => res.json())
-      .then((data) => {
-        setItems(data);
-        setDataIsLoaded(true);
-      });
-  }, []);
+
 
  useEffect(() => {
     const savedUser = localStorage.getItem("user");
@@ -49,7 +40,7 @@ function App() {
     setUser(null);
   }
 
-  if (!dataIsLoaded) return <div>Loading...</div>;
+
 
   return (
     <>

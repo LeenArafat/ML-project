@@ -54,10 +54,7 @@ const deleteStudent = async (req, res) => {
 
 const getSavedMajors = async (req, res) => {
   try {
-    const studentID = req.params.studentID;
-    if (!studentID) {
-      return res.status(400).json({ error: 'studentID is required' });
-    }
+    const studentID = req.user.studentID;
 
     const student = await db.student.findOne({
       where: { studentID },
@@ -70,7 +67,7 @@ const getSavedMajors = async (req, res) => {
       return res.status(404).json({ error: 'Student not found' });
     }
 
-    return res.json({ savedMajors: student.majors });
+    return res.json({ savedMajors: student.majors || [] });
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Server error' });
   }
@@ -78,21 +75,31 @@ const getSavedMajors = async (req, res) => {
 
 const addToSavedMajors = async (req, res) => {
   try {
-    const { studentID, majorID } = req.body;
-    if (!studentID || !majorID) {
-      return res.status(400).json({ error: 'studentID and majorID are required' });
+    const studentID = req.user.studentID;
+    const { majorID } = req.body;
+
+    if (!majorID) {
+      return res.status(400).json({ error: 'majorID is required' });
     }
+
+    const major = await db.major.findByPk(majorID);
+    if (!major) {
+      return res.status(404).json({ error: 'Major not found' });
+    }
+
     const [record, created] = await db.studentMajor.findOrCreate({
       where: { studentID, majorID },
       defaults: { studentID, majorID }
     });
 
     if (!created) {
-      return res.status(409).json({ message: "Already saved" });
+      return res.status(409).json({ message: 'Already saved' });
     }
 
-    return res.status(201).json(record);
-
+    return res.status(201).json({
+      message: 'Major saved successfully',
+      record
+    });
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Server error' });
   }
@@ -100,17 +107,22 @@ const addToSavedMajors = async (req, res) => {
 
 const removeFromSavedMajors = async (req, res) => {
   try {
-    const { studentID, majorID } = req.body;
-    if (!studentID || !majorID) {
-      return res.status(400).json({ error: 'studentID and majorID are required' });
+    const studentID = req.user.studentID;
+    const { majorID } = req.body;
+
+    if (!majorID) {
+      return res.status(400).json({ error: 'majorID is required' });
     }
+
     const deleted = await db.studentMajor.destroy({
       where: { studentID, majorID }
     });
-    if (deleted) {
-      return res.json({ message: "Major removed from saved list successfully" });
+
+    if (!deleted) {
+      return res.status(404).json({ message: 'Association not found' });
     }
-    return res.status(404).json({ message: "Association not found" });
+
+    return res.json({ message: 'Major removed successfully' });
   } catch (error) {
     return res.status(500).json({ error: error.message || 'Server error' });
   }
