@@ -1,0 +1,42 @@
+[
+  {
+    "Model":"Naive Bayes",
+    "Accuracy":0.3698709305,
+    "Precision Macro":0.2812675556,
+    "Recall Macro":0.2534777305,
+    "F1 Macro":0.2512699198,
+    "AUC Macro":0.8825
+  },
+  {
+    "Model":"Decision Tree",
+    "Accuracy":0.4916201117,
+    "Precision Macro":0.4683531398,
+    "Recall Macro":0.4663417524,
+    "F1 Macro":0.4661521036,
+    "AUC Macro":0.7257
+  },
+  {
+    "Model":"Random Forest",
+    "Accuracy":0.8096705837,
+    "Precision Macro":0.9400032381,
+    "Recall Macro":0.7430554629,
+    "F1 Macro":0.8187071317,
+    "AUC Macro":0.9859
+  },
+  {
+    "Model":"XGBoost",
+    "Accuracy":0.7611250241,
+    "Precision Macro":0.8533303953,
+    "Recall Macro":0.6772227468,
+    "F1 Macro":0.7422117061,
+    "AUC Macro":0.9829
+  },
+  {
+    "Model":"SVM",
+    "Accuracy":0.8807551531,
+    "Precision Macro":0.9306522668,
+    "Recall Macro":0.8674865623,
+    "F1 Macro":0.8956863999,
+    "AUC Macro":0.9844
+  }
+]

@@ -2,3 +2,15 @@
 report.docx
 najah_synthetic_students.csv
 cleaned_dataset.csv
+
+# ML local environment
+ml_service/.venv/
+__pycache__/
+*.ml-backup
+.env
+.env.*
+!.env.example
+
+# Local editor settings and safety backups
+.vscode/
+.ml-*-backup-*/

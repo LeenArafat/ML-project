@@ -74,6 +74,7 @@ const MajorDetails = () => {
             المهارات المكتسبة 🛠️
           </h4>
           <ul>
+            {skills.length === 0 && <li>لا توجد معلومات موثقة حالياً</li>}
             {skills.map((skill, index) => (
               <li key={index}>
                 {skill.skill}
@@ -85,6 +86,7 @@ const MajorDetails = () => {
             فرص العمل 💼
           </h4>
           <ul>
+            {opportunities.length === 0 && <li>لا توجد معلومات موثقة حالياً</li>}
             {opportunities.map((job, index) => (
               <li key={index}>
                 {job.opportunity}
@@ -102,7 +104,7 @@ const MajorDetails = () => {
               <h5 className="card-title pb-3">معدل القبول 🎓</h5>
               <p className="card-text grade pt-2 pb-5">
                 <span className="badge rounded-pill text-black">
-                  {major?.acceptanceGrade}
+                  {major?.acceptanceGrade == null ? "غير موثق" : major.acceptanceGrade + "%"}
                 </span>
               </p>
             </div>
@@ -115,8 +117,8 @@ const MajorDetails = () => {
               <h5 className="card-title">عدد وسعر ساعات التخصص ⏳</h5>
               <div className="card-text">
                 <ul>
-                  <li>عدد الساعات: {major?.creditHours} ساعة</li>
-                  <li>سعر الساعة: {major?.costPerHour} دينار</li>
+                  <li>عدد الساعات: {major?.creditHours == null ? "غير متوفر" : major.creditHours + " ساعة"}</li>
+                  <li>سعر الساعة: {major?.costPerHour == null ? "غير متوفر" : major.costPerHour + " دينار"}</li>
                 </ul>
               </div>
             </div>
@@ -131,7 +133,7 @@ const MajorDetails = () => {
                 للاطلاع على خطة التخصص والمواد الاساسية اضغط على زر عرض التفاصيل.
               </p>
               <div className="mt-3">
-                <button className="btn btn-primary" onClick={() => major?.studyPlanURL && window.open(major.studyPlanURL, '_blank')}>عرض تفاصيل</button>
+                <button className="btn btn-primary" disabled={!major?.studyPlanURL} onClick={() => major?.studyPlanURL && window.open(major.studyPlanURL, '_blank')}>{major?.studyPlanURL ? "عرض تفاصيل" : "الخطة غير متوفرة"}</button>
               </div>
             </div>
           </div>

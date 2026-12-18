@@ -1,129 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-
-function Quiz() {
-  const navigate = useNavigate();
-
-  const [questions, setQuestions] = useState([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState({});
-  const [loading, setLoading] = useState(true);
-
-  //const savedUser = JSON.parse(localStorage.getItem("user"));
-  //const studentID = savedUser?.studentID || savedUser?.id || savedUser?.userID;
-
-
-  useEffect(() => {
-    fetch("http://localhost:3001/questions")
-      .then((res) => res.json())
-      .then((data) => {
-        setQuestions(data);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.log(error);
-        setLoading(false);
-      });
-  }, []);
-
-  if (loading) return <p>Loading...</p>;
-  if (questions.length === 0) return <p>No questions found</p>;
-
-  const currentQuestion = questions[currentIndex];
-  const isLast = currentIndex === questions.length - 1;
-  const selectedAnswer = answers[currentQuestion.questionID];
-  const progress = ((currentIndex + 1) / questions.length) * 100;
-
-  const handleSelect = (optionID) => {
-    setAnswers({
-      ...answers,
-      [currentQuestion.questionID]: optionID
-    });
-  };
-
-  const handleNext = () => {
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-    }
-  };
-
-  const handlePrev = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex(currentIndex - 1);
-    }
-  };
-
-
-  const handleSubmit = async () => {
-    const token = localStorage.getItem("token");
-    const savedUser = JSON.parse(localStorage.getItem("user"));
-    const studentID = savedUser?.studentID || savedUser?.id || savedUser?.userID;
-
-    if (!token || !savedUser || !studentID) {
-      alert("لازم تسجل دخول كطالب أولاً");
-      navigate("/login");
-      return;
-    }
-
-    try {
-      // add new submission
-      const submissionRes = await fetch("http://localhost:3001/submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentID }),
-      });
-
-      const submissionData = await submissionRes.json();
-      if (!submissionRes.ok) {
-        alert(submissionData.message || "صار خطأ أثناء إنشاء المحاولة");
-        return;
-      }
-
-      const submissionID = submissionData.submissionID;
-
-      // storing responses
-      const responses = Object.entries(answers).map(([questionID, optionID]) => ({
-        submissionID,
-        questionID,
-        optionID
-      }));
-
-      for (const response of responses) {
-        const responseRes = await fetch("http://localhost:3001/responses", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(response),
-        });
-
-        if (!responseRes.ok) {
-          const responseData = await responseRes.json();
-          alert(responseData.message || "صار خطأ أثناء حفظ الإجابات");
-          return;
-        }
-      }
-
-      // AI API
-      const aiRes = await fetch(`http://localhost:3001/submissions/${submissionID}/analyze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-
-      const aiData = await aiRes.json();
-
-      if (!aiRes.ok) {
-        alert("صار خطأ أثناء تحليل إجاباتك");
-        return;
-      }
-
-      // 4) روحي لصفحة النتائج مع البيانات
-      navigate("/suggestions", { state: { recommendations: aiData.recommendations } });
-
-    } catch (error) {
-      console.log(error);
-      alert("صار خطأ أثناء إرسال الإجابات");
-    }
-  };
-
+import {labels, options, visible, common} from './mlQuestions';
+function Quiz(){
+ const navigate=useNavigate();
+ const [schema,setSchema]=useState(null),[currentIndex,setCurrentIndex]=useState(0),[answers,setAnswers]=useState({}),[model,setModel]=useState('svm'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>{fetch('http://localhost:3001/ml/schema').then(async r=>{if(!r.ok)throw Error('ML schema HTTP '+r.status);return r.json();}).then(setSchema).catch(e=>setError(e.message));},[]);
+ if(!schema)return <div className="container py-5">{error||'جاري تحميل الأسئلة...'} {error&&<button className="btn btn-primary" onClick={()=>window.location.reload()}>إعادة المحاولة</button>}</div>;
+ const questions=schema.features.filter(f=>visible(f,answers));
+ const currentQuestion=questions[currentIndex];
+ const key=currentQuestion.name, selectedAnswer=answers[key], isLast=currentIndex===questions.length-1, progress=(currentIndex+1)/questions.length*100;
+ const numericGrade=key==='tawjihi_average';
+ const gradeRange=key.endsWith('_grade');
+ const gradeChoices=gradeRange?[[95,101],[90,95],[80,90],[70,80],[60,70],[50,60],[0,50]].map(([lo,hi])=>{
+   const a=Math.max(lo,currentQuestion.minimum), b=Math.min(hi,currentQuestion.maximum);
+   if(a>b || a>=hi)return null;
+   let v=(a+b)/2;
+   if(currentQuestion.integer)v=Math.max(Math.ceil(a),Math.min(Math.floor(b),Math.ceil(hi)-1,Math.round(v)));
+   if(v<a||v>b||v>=hi)return null;
+   return {optionID:v,optionText: `${lo} - ${hi===101?'100':(hi-1)}${currentQuestion.integer||hi===101?'':' (أقل من '+hi+')'}`};
+ }).filter(Boolean):[];
+ const answered=selectedAnswer===null?currentQuestion.nullable:selectedAnswer!==undefined&&(typeof selectedAnswer!=='number'||(Number.isFinite(selectedAnswer)&&selectedAnswer>=currentQuestion.minimum&&selectedAnswer<=currentQuestion.maximum));
+ const questionText=key.startsWith('interest_')?'ما مدى اهتمامك بـ '+labels[key]+'؟':key.startsWith('hobby_')?'ما مدى حبك لـ '+labels[key]+'؟':labels[key]||key;
+ const choices=gradeRange?[...gradeChoices,...(currentQuestion.nullable?[{optionID:null,optionText:'العلامة غير متوفرة'}]:[])]:numericGrade?[]:currentQuestion.type==='category'?currentQuestion.options.map(v=>({optionID:v,optionText:options[v]||v})):Array.from({length:currentQuestion.maximum-currentQuestion.minimum+1},(_,i)=>{const v=i+currentQuestion.minimum;return {optionID:v,optionText:currentQuestion.maximum===1?(v?'نعم':'لا'):(['','منخفض جداً','منخفض','متوسط','مرتفع','مرتفع جداً'][v]||String(v))};});
+ function handleSelect(v){if(busy)return;setAnswers(old=>{const next={...old,[key]:v};if(key==='tawjihi_branch'&&v!==old[key])Object.keys(next).filter(k=>k.endsWith('_grade')&&!common.includes(k)).forEach(k=>delete next[k]);return next;});}
+ const handleNext=()=>setCurrentIndex(i=>i+1),handlePrev=()=>setCurrentIndex(i=>i-1);
+ async function handleSubmit(){const token=localStorage.getItem('token');if(!token){navigate('/login');return;}if(questions.some(f=>answers[f.name]===undefined)){setError('أكملي جميع الأسئلة');return;}setBusy(true);setError('');try{const features=Object.fromEntries(schema.features.map(f=>[f.name,visible(f,answers)?answers[f.name]??null:null]));const r=await fetch('http://localhost:3001/submissions/ml',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({model,features})});const d=await r.json();if(!r.ok)throw Error(d.message||'HTTP '+r.status);navigate('/suggestions',{state:{recommendations:d.recommendations}});}catch(e){setError(e.message);}finally{setBusy(false);}}
   return (
     <div
       className="min-vh-100 d-flex align-items-center justify-content-center"
@@ -131,6 +32,8 @@ function Quiz() {
     >
       <div className="card shadow-lg p-4" style={{ maxWidth: '650px', width: '100%', borderRadius: '16px' }}>
 
+        <div className="mb-3"><label>النموذج المستخدم</label><select className="form-select" value={model} disabled={busy} onChange={e=>setModel(e.target.value)}>{schema.models.map(m=><option key={m}>{m}</option>)}</select></div>
+        {error&&<div className="alert alert-danger">{error}</div>}
         <div className="mb-3">
           <div className="d-flex justify-content-between align-items-center mb-1">
             <small className="text-muted">
@@ -156,11 +59,12 @@ function Quiz() {
         </div>
 
         <h5 className="fw-bold mb-4 text-dark">
-          {currentQuestion.questionText}
+          {questionText}
         </h5>
 
         <div className="d-flex flex-column gap-2 mb-4">
-          {currentQuestion.options?.map((option, index) => {
+          {numericGrade && <><input className="form-control" type="number" min={currentQuestion.minimum} max={currentQuestion.maximum} step="any" value={selectedAnswer ?? ''} onChange={e=>handleSelect(e.target.value===''?undefined:Number(e.target.value))}/>{currentQuestion.nullable&&<button className="btn btn-outline-secondary" onClick={()=>handleSelect(null)}>العلامة غير متوفرة</button>}{selectedAnswer===null&&<small>تم اختيار: العلامة غير متوفرة</small>}</>}
+          {choices?.map((option, index) => {
             const isSelected = selectedAnswer === option.optionID;
 
             return (
@@ -201,7 +105,7 @@ function Quiz() {
           <button
             className="btn btn-outline-secondary px-4"
             onClick={handlePrev}
-            disabled={currentIndex === 0}
+            disabled={currentIndex === 0 || busy}
             style={{ borderRadius: '10px' }}
           >
             السابق
@@ -211,16 +115,16 @@ function Quiz() {
             <button
               className="btn px-4 text-white"
               onClick={handleSubmit}
-              disabled={!selectedAnswer}
+              disabled={!answered || busy}
               style={{ backgroundColor: '#4f46e5', borderRadius: '10px' }}
             >
-              إرسال الإجابات
+              {busy ? "جاري التحليل..." : "إرسال الإجابات"}
             </button>
           ) : (
             <button
               className="btn px-4 text-white"
               onClick={handleNext}
-              disabled={!selectedAnswer}
+              disabled={!answered || busy}
               style={{ backgroundColor: '#4f46e5', borderRadius: '10px' }}
             >
               التالي ←
@@ -234,122 +138,3 @@ function Quiz() {
 }
 
 export default Quiz;
-
-/*
-const questions = [
-  {
-    questionID: 1,
-    text: "تخيّل أن أمامك يوم كامل حر، أي من هذه الأنشطة تجذبك أكثر ؟",
-    options: [
-      { label: "A", text: "تفكيك جهاز أو إصلاح شيء بيدك" },
-      { label: "B", text: "رسم أو كتابة قصة أو تأليف موسيقى" },
-      { label: "C", text: "حل مسائل رياضية أو منطقية معقدة" },
-      { label: "D", text: "التطوع في مبادرة اجتماعية أو مساعدة محتاج" },
-      { label: "E", text: "تنظيم مشروع أو إدارة فريق صغير" },
-    ],
-  },
-  {
-    questionID: 2,
-    text: "صديقك يسألك: \"ليش السماء زرقاء؟\"، ما ردة فعلك الطبيعية؟",
-    options: [
-      { label: "A", text: "أبحث في غوغل وأقرأ كل شيء عنها" },
-      { label: "B", text: "أقول \"مش عارف\" وأكمل يومي" },
-      { label: "C", text: "أحاول أفسرها بمنطقي حتى لو ما أعرف الجواب" },
-      { label: "D", text: "أحوّل السؤال لنقاش فلسفي أو اجتماعي ممتع" },
-    ],
-  },
-  {
-    questionID: 3,
-    text: "لو طُلب منك تقدّم مشروعاً أمام زملائك، أي طريقة تختار تلقائياً؟",
-    options: [
-      { label: "A", text: "تصميم عرض بصري جذاب ومبتكر" },
-      { label: "B", text: "جمع بيانات وإحصاءات وتقديمها بدقة" },
-      { label: "C", text: "كتابة تقرير منظم ومفصّل" },
-      { label: "D", text: "إقناع الجمهور بالكلام والحماس" },
-      { label: "E", text: "بناء نموذج أو تجربة عملية" },
-    ],
-  },
-  {
-    questionID: 4,
-    text: "أي من هذه المواقف يشعرك بالرضا والفخر أكثر؟",
-    options: [
-      { label: "A", text: "شرحت درساً صعباً لزميل وفهمه" },
-      { label: "B", text: "صممت شيئاً جميلاً أعجب الناس" },
-      { label: "C", text: "حللت مشكلة معقدة لوحدك" },
-      { label: "D", text: "نظّمت فعالية ونجحت بشكل مثالي" },
-      { label: "E", text: "اخترعت فكرة جديدة لم يفكر فيها أحد" },
-    ],
-  },
-  {
-    questionID: 5,
-    text: "لو أُعطيت 10,000 ريال لتستثمرها بحرية تامة، ماذا تفعل؟",
-    options: [
-      { label: "A", text: "أبدأ مشروعاً صغيراً أو فكرة تجارية" },
-      { label: "B", text: "أشترك في دورات تعليمية وأطور نفسي" },
-      { label: "C", text: "أتبرع لمشروع خيري أو اجتماعي" },
-      { label: "D", text: "أشتري أدوات أو برامج لأطور مهارة تقنية" },
-      { label: "E", text: "أستثمرها في مشروع فني أو إبداعي" },
-    ],
-  },
-  {
-    questionID: 6,
-    text: "كيف تبدو غرفتك أو ملفاتك عادةً؟",
-    options: [
-      { label: "A", text: "منظمة تماماً، كل شيء في مكانه" },
-      { label: "B", text: "فوضى منظمة، أنا فقط أعرف أين كل شيء" },
-      { label: "C", text: "متغيرة حسب مزاجي" },
-      { label: "D", text: "مش مهم النظام، المهم الإنجاز" },
-    ],
-  },
-  {
-    questionID: 7,
-    text: "بعد 10 سنوات، أي من هذه الجمل تتمنى أن تصفك؟",
-    options: [
-      { label: "A", text: "غيّر حياة الناس وأثّر فيهم" },
-      { label: "B", text: "اكتشف شيئاً جديداً لم يعرفه أحد" },
-      { label: "C", text: "بنى شيئاً باقياً وملموساً" },
-      { label: "D", text: "نجح وحقق ثروة وقيادة" },
-      { label: "E", text: "عبّر عن نفسه وترك بصمة إبداعية" },
-    ],
-  },
-  {
-    questionID: 8,
-    text: "أي نوع من المهام تشعر أنك تتحمله أكثر في الدراسة؟",
-    options: [
-      { label: "A", text: "حفظ وفهم كميات كبيرة من المعلومات" },
-      { label: "B", text: "تطبيق عملي ومشاريع ميدانية" },
-      { label: "C", text: "تحليل وكتابة مقالات وأبحاث" },
-      { label: "D", text: "حل مسائل وأرقام وخوارزميات" },
-      { label: "E", text: "عمل جماعي ونقاشات وتفاعل" },
-    ],
-  },
-  {
-    questionID: 9,
-    text: "شو كان فرعك بالتوجيهي؟",
-    options: [
-      { label: "A", text: "علمي" },
-      { label: "B", text: "أدبي" },
-      { label: "C", text: "صناعي" },
-      { label: "D", text: "تجاري" },
-      { label: "E", text: "شرعي" },
-    ],
-  },
-  {
-    questionID: 10,
-    text: "معدلك ضمن أي range؟",
-    options: [
-      { label: "A", text: "أقل من 60" },
-      { label: "B", text: "من 60 إلى 69" },
-      { label: "C", text: "من 70 إلى 79" },
-      { label: "D", text: "من 80 إلى 89" },
-      { label: "E", text: "من 90 إلى 100" },
-    ],
-  },
-];
-*/
-
-
-//const currentQuestion = questions[currentIndex];
-//const isLast = currentIndex === questions.length - 1;
-//const selectedAnswer = answers[currentQuestion.questionID];
-//const progress = ((currentIndex + 1) / questions.length) * 100;

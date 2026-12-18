@@ -1,0 +1,52 @@
+[
+  {
+    "Model": "Naive Bayes",
+    "Best CV F1 Macro": 0.2491,
+    "Best Parameters": {
+      "alpha": 2.0,
+      "binarize": 0.5
+    }
+  },
+  {
+    "Model": "Decision Tree",
+    "Best CV F1 Macro": 0.4007,
+    "Best Parameters": {
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "min_samples_split": 2
+    }
+  },
+  {
+    "Model": "Random Forest",
+    "Best CV F1 Macro": 0.7594,
+    "Best Parameters": {
+      "n_estimators": 200,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": "log2",
+      "max_depth": null
+    }
+  },
+  {
+    "Model": "XGBoost",
+    "Best CV F1 Macro": 0.6799,
+    "Best Parameters": {
+      "subsample": 1.0,
+      "n_estimators": 200,
+      "max_depth": 6,
+      "learning_rate": 0.2,
+      "colsample_bytree": 0.8
+    }
+  },
+  {
+    "Model": "SVM",
+    "Best CV F1 Macro": 0.8285,
+    "Best Parameters": {
+      "kernel": "poly",
+      "gamma": 0.01,
+      "class_weight": "balanced",
+      "C": 50
+    }
+  }
+]

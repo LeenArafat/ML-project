@@ -36,7 +36,7 @@ export function SavedMajors({ majors = [], onRemove }) {
                     </h5>
 
                     <p className="card-text text-muted">
-                      عدد الساعات: {major.creditHours}
+                      عدد الساعات: {major.creditHours ?? "غير متوفر"}
                     </p>
 
                     <Link
