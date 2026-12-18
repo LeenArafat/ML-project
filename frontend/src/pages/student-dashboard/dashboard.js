@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiConfig';
 import { GPACalculator } from "./gpacalculator";
 import { SavedMajors } from "./savedmajors";
 import { StudyTip } from "./tips";
@@ -19,7 +20,7 @@ export function Dashboard() {
         }
 
         fetch(
-            `http://localhost:3001/students/${studentID}/saved-majors`,
+            `${API_BASE_URL}/students/${studentID}/saved-majors`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -49,7 +50,7 @@ export function Dashboard() {
 
         try {
             const response = await fetch(
-                `http://localhost:3001/students/${studentID}/remove-saved-major`,
+                `${API_BASE_URL}/students/${studentID}/remove-saved-major`,
                 {
                     method: "DELETE",
                     headers: {

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../apiConfig';
 import React, { useState, useRef } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './AuthPage.css';
@@ -68,7 +69,7 @@ const AdminAuthPage = ({ login }) => {
 
         try {
             const response = await fetch(
-                "http://localhost:3001/admin/login",
+                API_BASE_URL + "/admin/login",
                 {
                     method: "POST",
                     headers: {

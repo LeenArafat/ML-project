@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiConfig';
 import React, { useEffect, useState } from 'react';
 import "./SuggestMajors.css";
 import heroBg from "../../background-img/img3.png";
@@ -82,7 +83,7 @@ export default function SuggestMajors() {
         return;
       }
 
-      fetch(`http://localhost:3001/submissions/student/${studentID}/latest`, {headers:{Authorization:"Bearer "+localStorage.getItem("token")}})
+      fetch(`${API_BASE_URL}/submissions/student/${studentID}/latest`, {headers:{Authorization:"Bearer "+localStorage.getItem("token")}})
         .then(res => res.json())
         .then(data => {
           if (Array.isArray(data.aiResult)) {
@@ -95,11 +96,11 @@ export default function SuggestMajors() {
   }, []);
 
   useEffect(()=>{
-    fetch('http://localhost:3001/majors').then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{if(!Array.isArray(d))throw Error();setCatalog(d);}).catch(()=>setCatalogError(true));
+    fetch(API_BASE_URL + '/majors').then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{if(!Array.isArray(d))throw Error();setCatalog(d);}).catch(()=>setCatalogError(true));
     if (studentID) {
       setSavedReady(false);
 
-      fetch(`http://localhost:3001/students/${studentID}/saved-majors`, {
+      fetch(`${API_BASE_URL}/students/${studentID}/saved-majors`, {
         headers: {
           Authorization: "Bearer " + localStorage.getItem("token")
         }
@@ -123,7 +124,7 @@ export default function SuggestMajors() {
     setPending(true);
     const removing=savedMajors.includes(majorID);
     try{
-      const res=await fetch(`http://localhost:3001/students/${studentID}/${removing?'remove-saved-major':'add-saved-major'}`,{method:removing?'DELETE':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({studentID,majorID})});
+      const res=await fetch(`${API_BASE_URL}/students/${studentID}/${removing?'remove-saved-major':'add-saved-major'}`,{method:removing?'DELETE':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({studentID,majorID})});
       if(!res.ok && !(removing?res.status===404:res.status===409))throw Error();
       setSavedMajors(prev=>removing?prev.filter(x=>x!==majorID):[...new Set([...prev,majorID])]);
       setSaveMessages(prev=>({...prev,[majorID]:{text:removing?'تمت الإزالة من المفضلة':'تم الحفظ في المفضلة',type:'success'}}));

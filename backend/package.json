@@ -9,5 +9,11 @@
     "mysql2": "^3.22.3",
     "sequelize": "^6.37.8",
     "sequelize-cli": "^6.6.5"
+  },
+  "name": "bousalaty-backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
   }
 }

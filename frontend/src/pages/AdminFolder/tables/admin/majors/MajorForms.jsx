@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../../apiConfig';
 import FacultiesTable from "../../FacultiesTable";
 import MajorsTable from "../../MajorsTable";
 
@@ -57,7 +58,7 @@ export default function MajorForms({
 
   if (id) {
     try {
-      const res = await fetch(`http://localhost:3001/majors/${id}`);
+      const res = await fetch(`${API_BASE_URL}/majors/${id}`);
       const data = await res.json();
 
       if (data) {

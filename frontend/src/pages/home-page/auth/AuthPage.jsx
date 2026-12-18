@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../apiConfig';
 import React, { useState, useRef } from 'react';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './AuthPage.css';
@@ -107,8 +108,8 @@ const AuthPage = ({ login }) => {
     setMessage('');
 
     const url = isLogin
-      ? "http://localhost:3001/login"
-      : "http://localhost:3001/register";
+      ? API_BASE_URL + "/login"
+      : API_BASE_URL + "/register";
 
     const response = await fetch(url, {
       method: "POST",

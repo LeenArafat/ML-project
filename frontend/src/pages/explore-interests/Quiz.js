@@ -1,10 +1,11 @@
+import { API_BASE_URL } from '../../apiConfig';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {labels, options, visible, common} from './mlQuestions';
 function Quiz(){
  const navigate=useNavigate();
  const [schema,setSchema]=useState(null),[currentIndex,setCurrentIndex]=useState(0),[answers,setAnswers]=useState({}),[model,setModel]=useState('svm'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- useEffect(()=>{fetch('http://localhost:3001/ml/schema').then(async r=>{if(!r.ok)throw Error('ML schema HTTP '+r.status);return r.json();}).then(setSchema).catch(e=>setError(e.message));},[]);
+ useEffect(()=>{fetch(API_BASE_URL + '/ml/schema').then(async r=>{if(!r.ok)throw Error('ML schema HTTP '+r.status);return r.json();}).then(setSchema).catch(e=>setError(e.message));},[]);
  if(!schema)return <div className="container py-5">{error||'جاري تحميل الأسئلة...'} {error&&<button className="btn btn-primary" onClick={()=>window.location.reload()}>إعادة المحاولة</button>}</div>;
  const questions=schema.features.filter(f=>visible(f,answers));
  const currentQuestion=questions[currentIndex];
@@ -24,7 +25,7 @@ function Quiz(){
  const choices=gradeRange?[...gradeChoices,...(currentQuestion.nullable?[{optionID:null,optionText:'العلامة غير متوفرة'}]:[])]:numericGrade?[]:currentQuestion.type==='category'?currentQuestion.options.map(v=>({optionID:v,optionText:options[v]||v})):Array.from({length:currentQuestion.maximum-currentQuestion.minimum+1},(_,i)=>{const v=i+currentQuestion.minimum;return {optionID:v,optionText:currentQuestion.maximum===1?(v?'نعم':'لا'):(['','منخفض جداً','منخفض','متوسط','مرتفع','مرتفع جداً'][v]||String(v))};});
  function handleSelect(v){if(busy)return;setAnswers(old=>{const next={...old,[key]:v};if(key==='tawjihi_branch'&&v!==old[key])Object.keys(next).filter(k=>k.endsWith('_grade')&&!common.includes(k)).forEach(k=>delete next[k]);return next;});}
  const handleNext=()=>setCurrentIndex(i=>i+1),handlePrev=()=>setCurrentIndex(i=>i-1);
- async function handleSubmit(){const token=localStorage.getItem('token');if(!token){navigate('/login');return;}if(questions.some(f=>answers[f.name]===undefined)){setError('أكملي جميع الأسئلة');return;}setBusy(true);setError('');try{const features=Object.fromEntries(schema.features.map(f=>[f.name,visible(f,answers)?answers[f.name]??null:null]));const r=await fetch('http://localhost:3001/submissions/ml',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({model,features})});const d=await r.json();if(!r.ok)throw Error(d.message||'HTTP '+r.status);navigate('/suggestions',{state:{recommendations:d.recommendations}});}catch(e){setError(e.message);}finally{setBusy(false);}}
+ async function handleSubmit(){const token=localStorage.getItem('token');if(!token){navigate('/login');return;}if(questions.some(f=>answers[f.name]===undefined)){setError('أكملي جميع الأسئلة');return;}setBusy(true);setError('');try{const features=Object.fromEntries(schema.features.map(f=>[f.name,visible(f,answers)?answers[f.name]??null:null]));const r=await fetch(API_BASE_URL + '/submissions/ml',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({model,features})});const d=await r.json();if(!r.ok)throw Error(d.message||'HTTP '+r.status);navigate('/suggestions',{state:{recommendations:d.recommendations}});}catch(e){setError(e.message);}finally{setBusy(false);}}
   return (
     <div
       className="min-vh-100 d-flex align-items-center justify-content-center"

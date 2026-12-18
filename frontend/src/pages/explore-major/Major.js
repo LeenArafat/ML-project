@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiConfig';
 import { Container } from 'react-bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './Major.css';
@@ -16,14 +17,14 @@ const MajorDetails = () => {
   const studentID = savedUser?.studentID || savedUser?.id || savedUser?.userID;
 
   useEffect(() => {
-    fetch(`http://localhost:3001/majors/${majorID}`)
+    fetch(`${API_BASE_URL}/majors/${majorID}`)
       .then((res) => res.json())
       .then((data) => {
         setMajor(data);
 
 
         if (data.facultyID) {
-          fetch(`http://localhost:3001/faculties/${data.facultyID}/experts`)
+          fetch(`${API_BASE_URL}/faculties/${data.facultyID}/experts`)
             .then((res) => res.json())
             .then((expertData) => {
               setExperts(expertData);
@@ -34,7 +35,7 @@ const MajorDetails = () => {
         }
       });
 
-    fetch(`http://localhost:3001/majors/${majorID}/skills`)
+    fetch(`${API_BASE_URL}/majors/${majorID}/skills`)
       .then((res) => res.json())
       .then((data) => {
         setSkills(data.skills || []);
@@ -43,7 +44,7 @@ const MajorDetails = () => {
         console.error('Error fetching skills:', error);
       });
 
-    fetch(`http://localhost:3001/majors/${majorID}/opportunities`)
+    fetch(`${API_BASE_URL}/majors/${majorID}/opportunities`)
       .then((res) => res.json())
       .then((data) => {
         console.log('Fetched opportunities:', data.jobOpportuneties);

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../../../apiConfig';
 import FacultiesTable from "../../FacultiesTable";
 import ExpertsTable from "../../ExpertsTable";
 
@@ -33,7 +34,7 @@ export default function ExpertForms({
 
   if (id) {
     try {
-      const res = await fetch(`http://localhost:3001/experts/${id}`);
+      const res = await fetch(`${API_BASE_URL}/experts/${id}`);
       const data = await res.json();
 
       if (data) {

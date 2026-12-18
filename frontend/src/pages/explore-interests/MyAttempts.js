@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../apiConfig';
 import React, { useEffect, useState } from "react";
 import {labels,displayValue} from "./mlQuestions";
 
@@ -11,7 +12,7 @@ function MyAttempts() {
   useEffect(() => {
     if (!studentID) return;
 
-    fetch(`http://localhost:3001/submissions/student/${studentID}`,{headers:{Authorization:"Bearer "+localStorage.getItem("token")}})
+    fetch(`${API_BASE_URL}/submissions/student/${studentID}`,{headers:{Authorization:"Bearer "+localStorage.getItem("token")}})
       .then((res) => res.json())
       .then((data) => {
         console.log("submissions:", data);
